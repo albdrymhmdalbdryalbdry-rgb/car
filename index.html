@@ -1,0 +1,74 @@
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>سباق العربيات الأسطوري 🏎️🔥</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a12;font-family:Arial;color:white;overflow:hidden;user-select:none}
+#hud{display:flex;justify-content:space-between;padding:8px 12px;background:#000;border-bottom:2px solid #ffd700;font-weight:bold;font-size:15px}
+#hud span{color:#ffd700}#hud #sp{color:#00d4ff}
+canvas{display:block;margin:0 auto;width:100%;max-width:430px;height:calc(100vh - 185px)}
+#bars{padding:5px 12px;background:#000;display:flex;gap:10px;font-size:13px}
+.bar{flex:1;background:#333;height:14px;border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff00cc,#a55eea);width:100%}
+.bar2 i{background:linear-gradient(90deg,#00d4ff,#00ff88)}
+#controls{display:flex;justify-content:center;gap:10px;padding:10px;background:#000}
+.btn{width:68px;height:62px;font-size:28px;border:none;border-radius:16px;background:#222;color:white}
+.btn:active{background:#ffd700;color:black}
+#gasBtn{background:#1e7a34}#brakeBtn{background:#8e1a1a}#nitroBtn{background:#6c1a8e;font-size:20px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:20;padding:20px;text-align:center}
+.overlay h1{font-size:38px;color:#ffd700}
+.big{width:260px;padding:14px;font-size:20px;font-weight:bold;border:none;border-radius:14px;background:#ffd700;color:black}
+.big2{background:#00d4ff}.big3{background:#ff6b6b;color:white}
+.garage{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.carOpt{width:70px;height:95px;border-radius:12px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px}
+.carOpt.sel{border-color:#ffd700;transform:scale(1.1)}
+#toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#ffd700;color:black;padding:10px 20px;border-radius:20px;font-weight:bold;display:none;z-index:30}
+</style>
+</head>
+<body>
+<div id="hud"><div>🏆 <span id="score">0</span></div><div>🪙 <span id="coins">0</span></div><div>🚀 <span id="sp">0</span></div><div>🎯 مستوى <span id="lvl">1</span></div><div>⭐ <span id="best">0</span></div></div>
+<div id="bars"><div style="flex:1">🔥 نيترو<div class="bar"><i id="nitroFill"></i></div></div><div style="flex:1">❤️ صحة<div class="bar bar2"><i id="hpFill"></i></div></div></div>
+<canvas id="game" width="430" height="620"></canvas>
+<div id="controls">
+<button class="btn" id="leftBtn">◀️</button>
+<button class="btn" id="nitroBtn">🔥</button>
+<button class="btn" id="gasBtn">🚀</button>
+<button class="btn" id="brakeBtn">🛑</button>
+<button class="btn" id="rightBtn">▶️</button>
+</div>
+<div id="toast"></div>
+<div id="menu" class="overlay">
+<h1>🏎️ سباق الأسطورة</h1>
+<p>اهرب من العربيات والبوليس 🚓<br>اجمع العملات 🪙 واشحن نيترو 🔥<br>كل 500 نقطة = مستوى جديد!</p>
+<div>اختار عربيتك:</div>
+<div class="garage" id="garage"></div>
+<button class="big" onclick="startGame()">ابدأ السباق 🔥</button>
+</div>
+<div id="over" class="overlay" style="display:none">
+<h1>💥 خبطت!</h1>
+<h2>نقطتك: <span id="finalScore">0</span></h2>
+<p id="rankText"></p>
+<p>عملاتك: 🪙 <span id="finalCoins">0</span></p>
+<button class="big" onclick="startGame()">العب تاني 🔄</button>
+<button class="big big3" onclick="backMenu()">القايمة 🏠</button>
+</div>
+<script>
+let cv=document.getElementById("game"),ctx=cv.getContext("2d");
+let W=430,H=620;
+let cars=[{color:"#e74c3c",emoji:"🚗",name:"حمرا"},{color:"#3498db",emoji:"🚙",name:"زرقا"},{color:"#f1c40f",emoji:"🚕",name:"تاكسي"},{color:"#2ecc71",emoji:"🛻",name:"خضرا"},{color:"#9b59b6",emoji:"🚓",name:"بوليس"},{color:"#222",emoji:"🏎️",name:"سباق"}];
+let selectedCar=0,score=0,coins=0,level=1,speed=0,nitro=100,hp=100,gameOn=false,frame=0,shake=0;
+let best=parseInt(localStorage.getItem("carBest")||0);
+document.getElementById("best").textContent=best;
+let player={x:185,y:480,w:60,h:115,tilt:0};
+let enemies=[],coinList=[],oilList=[],police=[],rains=[];
+let garageEl=document.getElementById("garage");
+cars.forEach((c,i)=>{let d=document.createElement("div");d.className="carOpt"+(i==0?" sel":"");d.style.background=c.color;d.innerHTML=c.emoji+"<div style='font-size:11px;color:white'>"+c.name+"</div>";d.onclick=()=>{selectedCar=i;document.querySelectorAll(".carOpt").forEach((e,j)=>e.classList.toggle("sel",j==i))};garageEl.appendChild(d)});
+function showToast(t){let el=document.getElementById("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",1800)}
+function backMenu(){document.getElementById("over").style.display="none";document.getElementById("menu").style.display="flex"}
+let keys={};
+function startGame(){score=0;coins=0;level=1;speed=0;nitro=100;hp=100;enemies=[];coinList=[];oilList=[];police=[];player.x=185;document.getElementById("menu").style.display="none";document.getElementById("over").style.display="none";gameOn=true;showToast("🏁 انطلق! مستوى 1");loop()}
+let lanes=[28,108,188,268,348];
+function randLane(){return lanes[Math.floor(Math.random()*lanes.length)]}
+function spawnEnemy(){let types=[{
