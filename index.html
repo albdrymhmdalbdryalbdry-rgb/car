@@ -51,7 +51,7 @@ function back(){document.getElementById("over").style.display="none";document.ge
 function start(){sc=0;cn=0;ds=0;lv=1;spd=0;ni=100;hp=100;fu=100;en=[];co=[];fl=[];oi=[];po=[];ra=[];px=185;document.getElementById("menu").style.display="none";document.getElementById("over").style.display="none";on=true;toast("🏁 انطلق!");loop()}
 let lanes=[25,105,185,265,345];
 function rl(){return lanes[Math.floor(Math.random()*5)]}
-function car(x,y,w,h,col,em,ti){x.save();x.translate(x+w/2,y+h/2);x.rotate(ti||0);x.translate(-w/2,-h/2);x.fillStyle="#000";x.fillRect(3,10,14,24);x.fillRect(w-17,10,14,24);x.fillRect(3,h-34,14,24);x.fillRect(w-17,h-34,14,24);x.fillStyle=col;x.beginPath();x.roundRect(0,0,w,h,16);x.fill();x.fillStyle="#dff3ff";x.beginPath();x.roundRect(8,30,w-16,32,7);x.fill();x.fillStyle="#111";x.beginPath();x.roundRect(8,72,w-16,24,6);x.fill();x.fillStyle="#fff";x.font="26px Arial";x.textAlign="center";x.fillText(em,w/2,58);x.restore()}
+function car(C,XX,YY,WW,HH,col,em,ti){C.save();C.translate(XX+WW/2,YY+HH/2);C.rotate(ti||0);C.translate(-WW/2,-HH/2);C.fillStyle="#000";C.fillRect(3,10,14,24);C.fillRect(WW-17,10,14,24);C.fillRect(3,HH-34,14,24);C.fillRect(WW-17,HH-34,14,24);C.fillStyle=col;C.beginPath();C.roundRect(0,0,WW,HH,16);C.fill();C.fillStyle="#dff3ff";C.beginPath();C.roundRect(8,30,WW-16,32,7);C.fill();C.fillStyle="#111";C.beginPath();C.roundRect(8,72,WW-16,24,6);C.fill();C.fillStyle="#fff";C.font="26px Arial";C.textAlign="center";C.fillText(em,WW/2,58);C.restore()}
 function loop(){if(!on)return;fr++;wtT--;if(wtT<=0){wt=Math.floor(Math.random()*3);wtT=600;document.getElementById("wt").textContent=wt==1?"🌧️":wt==2?"🌫️":"☀️"}
 let C=cars[sel];
 if(K.l){px-=9;tilt=-.14}else if(K.r){px+=9;tilt=.14}else tilt*=.9;
