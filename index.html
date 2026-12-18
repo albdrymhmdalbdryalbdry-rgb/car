@@ -3,93 +3,167 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Real Racing 🏎️</title>
+<title>لعبة العربيات - أسهم</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#050508;font-family:Arial;color:#fff;overflow:hidden}
-#top{display:flex;justify-content:space-between;padding:6px;background:#000;border-bottom:2px solid gold;font-weight:bold;font-size:13px}
-#top b{color:gold}
-#dash{display:flex;justify-content:space-between;padding:4px 10px;background:#111;align-items:center}
-#sp{font-size:24px;color:#00d4ff;font-weight:900}
-.bar{height:8px;background:#222;border-radius:10px;overflow:hidden}
-.bar i{display:block;height:100%}
-canvas{display:block;width:100%;max-width:430px;height:calc(100vh - 300px);margin:auto}
-#ctl{display:flex;justify-content:space-between;padding:8px;background:#000;align-items:center}
-#wheel{width:88px;height:88px;border-radius:50%;background:#333;border:4px solid gold;display:flex;align-items:center;justify-content:center;font-size:28px}
-.p{width:60px;height:74px;border-radius:14px;border:none;color:#fff;font-size:20px}
-#gas{background:#145a32}#brk{background:#7a0f0f}#nit{background:#4a006e}
-.ov{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
-.ov h1{font-size:34px;color:gold}
-.big{width:260px;padding:13px;font-size:19px;font-weight:900;border:none;border-radius:14px;background:gold}
-.big2{background:#00d4ff}
-.gar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.cc{width:74px;padding:6px;border-radius:12px;border:3px solid transparent;text-align:center}
-.cc.sel{border-color:gold}
-#toast{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:gold;color:#000;padding:9px 16px;border-radius:20px;font-weight:900;display:none;z-index:99}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#111;font-family:Arial;overflow:hidden;color:#fff;touch-action:none;user-select:none}
+#top{height:52px;background:#000;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-weight:bold;font-size:17px;z-index:10;position:relative}
+#top span{color:#ffcc00}
+#game{position:relative;width:100%;height:calc(100vh - 52px - 150px);background:#2d2d2d;overflow:hidden}
+#road{position:absolute;left:50%;transform:translateX(-50%);width:86%;max-width:420px;height:100%;background:#333;border-left:4px solid #fff;border-right:4px solid #fff}
+.line{position:absolute;width:8px;height:70px;background:#fff;left:50%;margin-left:-4px;border-radius:10px}
+.enemy{position:absolute;width:52px;height:92px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:42px;z-index:2}
+.coin{position:absolute;width:38px;height:38px;border-radius:50%;background:gold;border:3px solid #ff9900;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:2;box-shadow:0 0 15px gold}
+#player{position:absolute;width:56px;height:96px;bottom:15px;left:50%;transform:translateX(-50%);font-size:52px;z-index:5;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 5px #000);transition:left .08s}
+#controls{height:150px;background:#000;display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.arrows{display:flex;gap:12px}
+.btn{width:72px;height:72px;border-radius:50%;border:none;font-size:32px;font-weight:bold;background:#222;color:#fff;border:3px solid #444;box-shadow:0 5px 0 #000}
+.btn:active{transform:translateY(4px);box-shadow:none;background:#ffcc00;color:#000}
+#gas{background:#00c853;color:#fff;border-color:#00ff88;width:82px;height:82px;font-size:16px}
+#brake{background:#e53935;color:#fff;width:68px;height:68px;font-size:14px}
+#over{position:absolute;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:20;text-align:center}
+#over button{padding:14px 30px;font-size:20px;background:#ffcc00;border:none;border-radius:12px;font-weight:bold}
 </style>
 </head>
 <body>
-<div id="top"><div>🏆 <b id="sc">0</b></div><div>🪙 <b id="cn">0</b></div><div>📍 <b id="ds">0</b> م</div><div>⭐ <b id="bs">0</b></div></div>
-<div id="dash"><div>🚀 <span id="sp">0</span> km/h<br><span id="gr">غيار N</span></div><div style="flex:1;margin:0 8px">🔥<div class="bar"><i id="nf" style="background:#ff00cc;width:100%"></i></div>⛽<div class="bar"><i id="ff" style="background:orange;width:100%"></i></div>❤️<div class="bar"><i id="hf" style="background:#00ff88;width:100%"></i></div></div><div id="wt">☀️</div></div>
-<canvas id="g" width="430" height="620"></canvas>
-<div id="ctl"><div id="wheel">🎡</div><button class="p" id="nit">🔥</button><div style="display:flex;gap:8px"><button class="p" id="brk">🛑</button><button class="p" id="gas">🚀</button></div></div>
-<div id="toast"></div>
-<div id="menu" class="ov"><h1>🏎️ REAL RACING</h1><p>مطر 🌧️ بوليس 🚓 بنزين ⛽ نيترو 🔥</p><b>اختار عربيتك:</b><div class="gar" id="gar"></div><div id="ci" style="color:gold"></div><p>عملاتك 🪙 <b id="tc">0</b></p><button class="big" onclick="start()">ابدأ السباق 🔥</button></div>
-<div id="over" class="ov" style="display:none"><h1>💥 خبطت!</h1><h2>نقطتك <span id="fs" style="color:gold">0</span></h2><p id="rk"></p><p>عملات 🪙 <b id="fc">0</b></p><button class="big" onclick="start()">العب تاني 🔄</button><button class="big big2" onclick="back()">القايمة 🏠</button></div>
+
+<div id="top"><div>💰 <span id="coins">0</span></div><div>🏁 <span id="score">0</span></div><div>🚀 <span id="speed">0</span> km</div></div>
+
+<div id="game">
+  <div id="road"></div>
+  <div id="player">🏎️</div>
+  <div id="over">
+    <h1>💥 خبطت!</h1>
+    <h2 id="final">النقط: 0</h2>
+    <button onclick="location.reload()">🔁 العب تاني</button>
+  </div>
+</div>
+
+<div id="controls">
+  <div class="arrows">
+    <button class="btn" id="left">◀️</button>
+    <button class="btn" id="right">▶️</button>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="btn" id="brake">🛑<br>فرامل</button>
+    <button class="btn" id="gas">⛽<br>بنزين</button>
+  </div>
+</div>
+
 <script>
-let cv=document.getElementById("g"),x=cv.getContext("2d");
-let cars=[["فيات","🚗","#e74c3c",180,2.2,0,1],["BMW","🚙","#3498db",220,2.8,200,0],["تاكسي","🚕","#f1c40f",200,2.5,100,0],["لامبورجيني","🏎️","#f39c12",300,3.8,500,0],["بوليس","🚓","#9b59b6",260,3.2,350,0],["وحش","🚚","#2ecc71",240,3,300,0]];
-let TC=+localStorage.getItem("tc")||0,BS=+localStorage.getItem("bs")||0;
-document.getElementById("bs").textContent=BS;document.getElementById("tc").textContent=TC;
-let sel=0,sc=0,cn=0,ds=0,lv=1,spd=0,ni=100,hp=100,fu=100,on=false,fr=0,sh=0,wt=0,wtT=0;
-let px=185,tilt=0,en=[],co=[],fl=[],oi=[],po=[],ra=[],K={l:0,r:0,u:0,d:0,n:0};
-let gar=document.getElementById("gar");
-function render(){gar.innerHTML="";cars.forEach((c,i)=>{let d=document.createElement("div");d.className="cc"+(i==sel?" sel":"");d.style.background=c[2];d.innerHTML="<div style='font-size:30px'>"+c[1]+"</div><span style='font-size:12px'>"+c[0]+"<br>🚀"+c[3]+"<br>"+(c[6]?"✅ معاك":"🪙 "+c[5])+"</span>";d.onclick=()=>{if(!c[6]){if(TC>=c[5]){TC-=c[5];c[6]=1;localStorage.setItem("tc",TC);toast("🎉 اشتريت "+c[0])}else{toast("❌ محتاج "+c[5]);return}}sel=i;render()};gar.appendChild(d)});document.getElementById("ci").textContent=cars[sel][0]+" - سرعة "+cars[sel][3];document.getElementById("tc").textContent=TC}
-render();
-function toast(t){let e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",1800)}
-function back(){document.getElementById("over").style.display="none";document.getElementById("menu").style.display="flex";render()}
-function start(){sc=0;cn=0;ds=0;lv=1;spd=0;ni=100;hp=100;fu=100;en=[];co=[];fl=[];oi=[];po=[];ra=[];px=185;document.getElementById("menu").style.display="none";document.getElementById("over").style.display="none";on=true;toast("🏁 انطلق!");loop()}
-let lanes=[25,105,185,265,345];
-function rl(){return lanes[Math.floor(Math.random()*5)]}
-function car(C,XX,YY,WW,HH,col,em,ti){C.save();C.translate(XX+WW/2,YY+HH/2);C.rotate(ti||0);C.translate(-WW/2,-HH/2);C.fillStyle="#000";C.fillRect(3,10,14,24);C.fillRect(WW-17,10,14,24);C.fillRect(3,HH-34,14,24);C.fillRect(WW-17,HH-34,14,24);C.fillStyle=col;C.beginPath();C.roundRect(0,0,WW,HH,16);C.fill();C.fillStyle="#dff3ff";C.beginPath();C.roundRect(8,30,WW-16,32,7);C.fill();C.fillStyle="#111";C.beginPath();C.roundRect(8,72,WW-16,24,6);C.fill();C.fillStyle="#fff";C.font="26px Arial";C.textAlign="center";C.fillText(em,WW/2,58);C.restore()}
-function loop(){if(!on)return;fr++;wtT--;if(wtT<=0){wt=Math.floor(Math.random()*3);wtT=600;document.getElementById("wt").textContent=wt==1?"🌧️":wt==2?"🌫️":"☀️"}
-let C=cars[sel];
-if(K.l){px-=9;tilt=-.14}else if(K.r){px+=9;tilt=.14}else tilt*=.9;
-if(wt==1&&spd>80)px+=Math.sin(fr*.2)*1.2;
-let useN=K.n&&ni>0;
-if(K.u&&fu>0){spd=Math.min(C[3]+(useN?90:0),spd+C[4]);fu-=.08}else if(K.d)spd=Math.max(0,spd-6);else spd=Math.max(40,spd-.35);
-if(useN){spd=Math.min(320,spd+4);ni-=.9}if(ni<100&&!useN)ni+=.06;
-if(fu<=0)spd=Math.max(0,spd-2);fu=Math.max(0,fu);
-if(fu<=0&&spd==0){end("⛽ البنزين خلص!");return}
-if(Math.random()<.03+lv*.004){let t=[["🚕","#f1c40f",3],["🚙","#3498db",4],["🚐","#e67e22",2],["🚗","#9b59b6",5],["🚌","#1abc9c",2]][Math.floor(Math.random()*5)];en.push({x:rl(),y:-160,s:t[2]+lv*.5,c:t[1],e:t[0],p:0})}
-if(Math.random()<.014)co.push({x:rl()+31,y:-30,s:0});
-if(Math.random()<.005)fl.push({x:rl()+20,y:-30});
-if(lv>=2&&Math.random()<.008)oi.push({x:rl()+10,y:-30});
-if(spd>180&&Math.random()<.006)po.push({x:px,y:-170});
-if(wt==1&&Math.random()<.5)ra.push({x:Math.random()*430,y:-10});
-px=Math.max(24,Math.min(344,px));
-x.save();if(sh>0){x.translate(Math.random()*sh-sh/2,Math.random()*sh-sh/2);sh-=.6}
-x.fillStyle=wt==1?"#2a3a2a":"#2d3436";x.fillRect(0,0,430,620);x.fillStyle="#27ae60";x.fillRect(0,0,18,620);x.fillRect(412,0,18,620);
-x.strokeStyle="#fff";x.lineWidth=5;x.setLineDash([35,28]);for(let i=1;i<5;i++){x.beginPath();x.moveTo(i*86,(fr*(spd/10+3))%63-63);x.lineTo(i*86,683);x.stroke()}x.setLineDash([]);
-for(let c of co){c.y+=spd/10+4;c.s+=.25;x.save();x.translate(c.x,c.y);x.scale(Math.cos(c.s),1);x.fillStyle="gold";x.beginPath();x.arc(0,0,15,0,6.29);x.fill();x.fillStyle="#000";x.font="bold 13px Arial";x.fillText("🪙",-7,5);x.restore();if(Math.abs(c.x-(px+31))<36&&Math.abs(c.y-515)<62){cn++;TC++;ni=Math.min(100,ni+12);sc+=40;c.y=999}}co=co.filter(c=>c.y<640);
-for(let f of fl){f.y+=spd/10+4;x.font="30px Arial";x.fillText("⛽",f.x,f.y);if(Math.abs(f.x-(px+31))<40&&Math.abs(f.y-515)<60){fu=100;sc+=20;toast("⛽ فولت!");f.y=999}}fl=fl.filter(f=>f.y<640);
-for(let o of oi){o.y+=spd/10+4;x.fillStyle="#000";x.beginPath();x.ellipse(o.x,o.y,22,11,0,0,6.29);x.fill();if(Math.abs(o.x-(px+31))<38&&Math.abs(o.y-515)<58){px+=(Math.random()>.5?35:-35);toast("⚠️ زيت!");o.y=999}}oi=oi.filter(o=>o.y<640);
-for(let e of en){e.y+=spd/10+e.s;car(x,e.x,e.y,62,118,e.c,e.e,0);if(!e.p&&e.y>580){e.p=1;sc+=15}if(e.x<px+54&&e.x+62>px+8&&e.y<568&&e.y+118>470){hit(e);if(!on)return}}en=en.filter(e=>e.y<800);
-for(let p of po){p.y+=spd/10+7;p.x+=(px-p.x)*.025;car(x,p.x,p.y,62,118,"#111","🚓",0);if(p.x<px+54&&p.x+62>px+8&&p.y<568&&p.y+118>470){hit(p);if(!on)return}}po=po.filter(p=>p.y<800);
-for(let r of ra){r.y+=14;r.x-=4;x.strokeStyle="rgba(200,220,255,.7)";x.beginPath();x.moveTo(r.x,r.y);x.lineTo(r.x-6,r.y+16);x.stroke()}ra=ra.filter(r=>r.y<620);
-sc+=Math.floor(spd/70)+1;ds+=Math.floor(spd/30)+1;let nl=Math.floor(sc/600)+1;if(nl!=lv){lv=nl;toast("🎉 مستوى "+lv)}
-car(x,px,460,62,118,C[2],C[1],tilt);
-if(useN){x.fillStyle="orange";x.font="900 18px Arial";x.fillText("🔥 نيترو!",px-15,448)}
-x.restore();
-document.getElementById("sc").textContent=sc;document.getElementById("cn").textContent=cn;document.getElementById("ds").textContent=ds;document.getElementById("sp").textContent=Math.floor(spd);document.getElementById("gr").textContent="غيار "+(spd==0?"N":spd<60?"1":spd<110?"2":spd<160?"3":spd<220?"4":"5");document.getElementById("nf").style.width=ni+"%";document.getElementById("ff").style.width=fu+"%";document.getElementById("hf").style.width=hp+"%";
-requestAnimationFrame(loop)}
-function hit(e){hp-=34;sh=14;e.y=999;if(hp<=0)end("💥 خبطت!");else toast("💥 خبطة! فضلك "+Math.ceil(hp/34))}
-function end(t){on=false;localStorage.setItem("tc",TC);if(sc>BS){BS=sc;localStorage.setItem("bs",BS)}document.getElementById("fs").textContent=sc;document.getElementById("fc").textContent=cn;document.getElementById("rk").textContent=sc>1500?"🔥 محترف!":sc>700?"👍 شاطر!":"💪 حاول تاني";document.getElementById("bs").textContent=BS;document.getElementById("over").style.display="flex"}
-function bind(id,k){let e=document.getElementById(id);e.addEventListener("touchstart",ev=>{ev.preventDefault();K[k]=1},{passive:false});e.addEventListener("touchend",ev=>{ev.preventDefault();K[k]=0});e.addEventListener("mousedown",()=>K[k]=1);e.addEventListener("mouseup",()=>K[k]=0);e.addEventListener("mouseleave",()=>K[k]=0)}
-bind("gas","u");bind("brk","d");bind("nit","n");
-let wh=document.getElementById("wheel");
-function steer(ev){let r=wh.getBoundingClientRect();let cx=ev.touches?ev.touches[0].clientX:ev.clientX;K.l=cx<r.left+r.width/2?1:0;K.r=K.l?0:1}
-wh.addEventListener("touchstart",steer);wh.addEventListener("touchmove",steer);wh.addEventListener("touchend",()=>{K.l=0;K.r=0});wh.addEventListener("mousedown",steer);wh.addEventListener("mouseup",()=>{K.l=0;K.r=0});
+let game=document.getElementById('game');
+let road=document.getElementById('road');
+let player=document.getElementById('player');
+let scoreEl=document.getElementById('score');
+let coinsEl=document.getElementById('coins');
+let speedEl=document.getElementById('speed');
+
+let px=50, speed=0, score=0, coins=0, gameOver=false;
+let left=false, right=false, gas=false, brake=false;
+let enemies=[], coinsArr=[], lines=[];
+
+for(let i=0;i<5;i++){
+  let l=document.createElement('div');
+  l.className='line'; l.style.top=(i*160)+'px';
+  road.appendChild(l); lines.push(l);
+}
+
+function bind(id, on, off){
+  let b=document.getElementById(id);
+  b.addEventListener('touchstart',e=>{e.preventDefault(); on();});
+  b.addEventListener('touchend',()=>off());
+  b.addEventListener('mousedown',on);
+  b.addEventListener('mouseup',off);
+  b.addEventListener('mouseleave',off);
+}
+bind('left',()=>left=true,()=>left=false);
+bind('right',()=>right=true,()=>right=false);
+bind('gas',()=>gas=true,()=>gas=false);
+bind('brake',()=>brake=true,()=>brake=false);
+
+addEventListener('keydown',e=>{
+  if(e.key=='ArrowLeft') left=true;
+  if(e.key=='ArrowRight') right=true;
+  if(e.key=='ArrowUp') gas=true;
+  if(e.key=='ArrowDown') brake=true;
+});
+addEventListener('keyup',e=>{
+  if(e.key=='ArrowLeft') left=false;
+  if(e.key=='ArrowRight') right=false;
+  if(e.key=='ArrowUp') gas=false;
+  if(e.key=='ArrowDown') brake=false;
+});
+
+function spawnEnemy(){
+  if(gameOver) return;
+  let e=document.createElement('div');
+  e.className='enemy';
+  e.innerHTML=['🚕','🚙','🚓','🚑','🚚'][Math.floor(Math.random()*5)];
+  e.style.left=(Math.random()*80+5)+'%';
+  e.style.top='-110px';
+  road.appendChild(e);
+  enemies.push(e);
+}
+function spawnCoin(){
+  if(gameOver) return;
+  let c=document.createElement('div');
+  c.className='coin'; c.innerHTML='🪙';
+  c.style.left=(Math.random()*80+5)+'%';
+  c.style.top='-50px';
+  road.appendChild(c); coinsArr.push(c);
+}
+setInterval(spawnEnemy, 900);
+setInterval(spawnCoin, 1200);
+
+function loop(){
+  if(gameOver) return;
+  if(gas) speed=Math.min(speed+0.4, 12);
+  else if(brake) speed=Math.max(speed-0.8, 0);
+  else speed=Math.max(speed-0.08, 2);
+
+  if(left) px=Math.max(px-1.6, 6);
+  if(right) px=Math.min(px+1.6, 94);
+  player.style.left=px+'%';
+
+  score++; scoreEl.textContent=score;
+  speedEl.textContent=Math.floor(speed*18);
+
+  lines.forEach(l=>{
+    let t=parseFloat(l.style.top)+speed*2.2;
+    if(t>game.clientHeight) t=-80;
+    l.style.top=t+'px';
+  });
+
+  let pRect=player.getBoundingClientRect();
+
+  enemies.forEach((e,i)=>{
+    let t=parseFloat(e.style.top)+speed+3;
+    e.style.top=t+'px';
+    if(t>game.clientHeight+120){ e.remove(); enemies.splice(i,1); return; }
+    let r=e.getBoundingClientRect();
+    if(!(r.right<pRect.left+8 || r.left>pRect.right-8 || r.bottom<pRect.top+10 || r.top>pRect.bottom-10)){
+      endGame();
+    }
+  });
+
+  coinsArr.forEach((c,i)=>{
+    let t=parseFloat(c.style.top)+speed+3;
+    c.style.top=t+'px';
+    if(t>game.clientHeight+60){ c.remove(); coinsArr.splice(i,1); return; }
+    let r=c.getBoundingClientRect();
+    if(!(r.right<pRect.left || r.left>pRect.right || r.bottom<pRect.top || r.top>pRect.bottom)){
+      coins+=5; coinsEl.textContent=coins; c.remove(); coinsArr.splice(i,1);
+    }
+  });
+
+  requestAnimationFrame(loop);
+}
+function endGame(){
+  gameOver=true;
+  document.getElementById('final').textContent='النقط: '+score+' | العملات: '+coins;
+  document.getElementById('over').style.display='flex';
+}
+loop();
 </script>
 </body>
 </html>
